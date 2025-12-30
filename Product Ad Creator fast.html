@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uni&Core AdGen Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.2/vanilla-tilt.min.js"></script>
+    <style>
+        :root {
+            --neon-blue: #0ea5e9;
+            --neon-pink: #ec4899;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+        
+        body {
+            background-color: #0f172a;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(14, 165, 233, 0.2); }
+            50% { box-shadow: 0 0 25px rgba(14, 165, 233, 0.5); }
+        }
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-fade-in { animation: fadeInScale 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+        }
+        
+        .product-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        
+        /* Modal Styles */
+        .modal-overlay {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+        }
+        
+        /* Image loader */
+        .img-loading {
+            animation: pulse-bg 1.5s infinite;
+            background: linear-gradient(90deg, #1e293b 0%, #334155 50%, #1e293b 100%);
+            background-size: 200% 100%;
+        }
+        @keyframes pulse-bg {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Outfit', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: { DEFAULT: '#0ea5e9', 500: '#0ea5e9', 900: '#0c4a6e' },
+                        accent: { DEFAULT: '#ec4899', 500: '#ec4899' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-gray-100 antialiased selection:bg-accent-500 selection:text-white">
+
+    <div class="fixed inset-0 pointer-events-none z-0">
+        <div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#0f172a] to-black"></div>
+        <div class="absolute top-[-20%] right-[-10%] w-[500px] h-[500px] bg-primary-500/10 rounded-full blur-[100px] animate-float"></div>
+        <div class="absolute bottom-[-20%] left-[-10%] w-[600px] h-[600px] bg-accent-500/10 rounded-full blur-[100px] animate-float" style="animation-delay: -2s;"></div>
+    </div>
+
+    <div id="app" class="relative z-10 min-h-screen flex flex-col">
+        
+        <header class="pt-12 pb-8 px-6 text-center">
+            <h1 class="font-display text-5xl md:text-7xl font-black tracking-tight mb-4">
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-white via-primary-300 to-primary-500 drop-shadow-[0_0_15px_rgba(14,165,233,0.3)]">
+                    ADGEN
+                </span>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent-400 to-accent-600">
+                    INSIGHTS
+                </span>
+            </h1>
+            <p class="text-slate-400 text-lg max-w-2xl mx-auto font-light">
+                Discover the future of beauty. Hover to explore, click to experience.
+            </p>
+        </header>
+
+        <main class="flex-grow px-4 sm:px-6 lg:px-8 pb-20">
+            <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-8 max-w-[1600px] mx-auto">
+                </div>
+        </main>
+
+    </div>
+
+    <div id="ad-modal" class="fixed inset-0 z-50 hidden modal-overlay flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-900/90 border border-white/10 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300 relative flex flex-col md:flex-row max-h-[90vh]">
+            
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/50 hover:bg-white/20 text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+
+            <div class="w-full md:w-1/2 h-64 md:h-auto relative overflow-hidden group">
+                <img id="modal-image" src="" alt="Product" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent md:bg-gradient-to-r"></div>
+            </div>
+
+            <div class="w-full md:w-1/2 p-8 md:p-10 flex flex-col justify-center text-left">
+                <span id="modal-tag" class="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase bg-primary-500/20 text-primary-300 w-fit mb-4">Featured Product</span>
+                <h2 id="modal-title" class="font-display text-3xl md:text-4xl font-bold text-white mb-2 leading-tight"></h2>
+                <p id="modal-price" class="text-2xl text-accent-400 font-semibold mb-6"></p>
+                
+                <div class="space-y-4">
+                    <div class="p-4 rounded-xl bg-white/5 border border-white/5 backdrop-blur-sm">
+                        <p id="modal-desc" class="text-slate-300 text-sm leading-relaxed"></p>
+                    </div>
+                    
+                    <div class="relative pl-4 border-l-2 border-accent-500">
+                        <p class="text-xs text-slate-500 uppercase tracking-widest mb-1">AI Generated Ad</p>
+                        <p id="modal-ad" class="text-lg italic text-white font-medium"></p>
+                    </div>
+                </div>
+
+                <button class="mt-8 w-full py-4 bg-gradient-to-r from-primary-600 to-accent-600 rounded-xl font-bold text-white shadow-lg hover:shadow-primary-500/25 hover:scale-[1.02] transition-all transform active:scale-95">
+                    View Details
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Extraction & Parsing
+        const rawProductList = [
+            "Vita C Super Brightening Mask 5 Sheets**: A brightening mask with Vita C, comes in 5 sheets. Price: $58.00",
+            "Daily Chewable Propolis**: A daily chewable propolis supplement. Price: $40.00",
+            "New DERMA Home**: A new dermatological home device or treatment. Price: $8,800.00",
+            "Vita C Enzyme Powder Wash**: An enzyme powder wash with Vita C. Price: $52.00",
+            "Deep Repair Activating Nutrition Cream**: A nutrition cream for deep repair. Price: $141.00",
+            "Vita C 13.5 Super Brightening Ampoule**: A super brightening ampoule with Vita C 13.5. Price: $176.00",
+            "Soothing & Moist Care Boosting Gel 37 packs**: A boosting gel for soothing and moist care, comes in 37 packs. Price: $1,100.00",
+            "Vita C Glutaglow Super Brightening Ampoule**: A super brightening ampoule with Vita C and Glutaglow. Price: $176.00",
+            "Cleansing Care Set x 5**: A set of 5 items for cleansing care. Price: $1,320.00",
+            "Lightweight Deep Cleansing Oil 200ml**: A lightweight deep cleansing oil, 200ml. Price: $46.20",
+            "Daily Calming Toner Pads**: Daily calming toner pads. Price: $77.00",
+            "Slimming Mega Probiotics**: Mega probiotics for slimming. Price: $122.00",
+            "SLIM FIT Protein Shake Savory Multi Grain**: A SLIM FIT protein shake with savory multi-grain flavor. Price: $84.00",
+            "Double Cut Mega Slim Plus**: A slimming product with \"Double Cut\" and \"Mega Slim Plus\" features. Price: $94.00",
+            "V-Apple Night Action**: A night-time wellness product from the V-Apple line. Price: $141.00",
+            "Glow Beauty Collagen Jelly Tart Cherry Flavor**: Beauty collagen jelly with tart cherry flavor. Price: $140.00",
+            "Bone & Joint Active Mega Formula**: An active mega formula for bone and joint health. Price: $117.00",
+            "Triple Mega Extension – Liquid Magnesium 300mg for Daily Wellness**: Liquid Magnesium 300mg for daily wellness with \"Triple Mega Extension\". Price: $126.00",
+            "Hyperloop Scalp Serum, 6 packs**: A Hyperloop scalp serum, comes in 6 packs. Price: $1,320.00",
+            "Hyperloop Body Cream Set, 11 packs**: A Hyperloop body cream set, comes in 11 packs. Price: $1,320.00"
+        ];
+
+        const rawAdContent = [
+            "Unveil radiant skin with Vita C Super Brightening Mask! This 5-sheet pack delivers a potent glow, visibly transforming your complexion.",
+            "Boost your daily wellness effortlessly with our delicious chewable propolis – natural immune support, one chew at a time!",
+            "Experience clinic-level skin transformation at home: New DERMA Home delivers advanced dermatological results, investing in your radiant future for $8,800.00.",
+            "Unveil your brightest skin with Vita C Enzyme Powder Wash: gentle enzymes meet potent Vitamin C for a radiant, fresh glow.",
+            "Unleash your skin's potential with Deep Repair Activating Nutrition Cream – experience profound renewal and radiant vitality at $141.00.",
+            "Unlock radiant skin with Vita C 13.5 Super Brightening Ampoule – your secret to a luminous, even-toned complexion.",
+            "Experience daily skin tranquility: Soothing & Moist Care Boosting Gel, perfectly portioned in 37 packs for ultimate hydration and calm.",
+            "Unveil your brightest skin yet with Vita C Glutaglow Super Brightening Ampoule – where unparalleled radiance meets potent glow.",
+            "Transform your skincare ritual with the Cleansing Care Set x 5 – a comprehensive collection designed for unparalleled purity and a radiant glow for $1,320.00.",
+            "Experience effortless purity! Our Lightweight Deep Cleansing Oil deep cleanses without heaviness, leaving your skin refreshed and radiant for $46.20.",
+            "Unwind daily stress from your skin: Our Calming Toner Pads effortlessly soothe, balance, and refresh for a serene complexion.",
+            "Transform your body from the inside out: Slimming Mega Probiotics cultivate a balanced gut, helping you shed weight and feel lighter, naturally.",
+            "Ditch the sweet, embrace the savory! Fuel your fitness journey with SLIM FIT's unique multi-grain protein shake – delicious and effective.",
+            "Experience revolutionary slimming with Double Cut Mega Slim Plus – featuring dual-action \"Double Cut\" and potent \"Mega Slim Plus\" for accelerated results.",
+            "Transform your nights into a restorative wellness journey with V-Apple Night Action, and wake up revitalized for just $141.00.",
+            "Unlock radiant skin deliciously with Glow Beauty Collagen Jelly – tart cherry flavor makes your beauty routine a treat.",
+            "Reclaim agile living with Bone & Joint Active Mega Formula – your ultimate support for robust bones and fluid joints.",
+            "Unlock unparalleled daily wellness with Triple Mega Extension Liquid Magnesium 300mg – optimize your body's potential, effortlessly absorbed.",
+            "Unlock unparalleled hair rejuvenation with Hyperloop Scalp Serum – a 6-pack journey to revitalize your scalp and awaken dormant follicles.",
+            "Unlock continuous, high-performance radiance with the Hyperloop Body Cream 11-pack set—your complete regimen for rapid, luxurious skin transformation."
+        ];
+
+        // Process Data
+        const products = rawProductList.map((item, index) => {
+            const [namePart, descPart] = item.split('**: ');
+            const priceMatch = descPart.match(/(.*)\. Price: (.*)/);
+            const cleanName = namePart.trim();
+            
+            // Dynamic Image Fetching Strategy
+            // Since we can't scrape the CDN directly from the client side without CORS or server access,
+            // we use a dynamic search proxy to fetch the most relevant product image based on the exact name.
+            // This ensures "actual" images appear rather than placeholders.
+            const query = encodeURIComponent(`${cleanName} skincare product white background`);
+            const imageUrl = `https://tse2.mm.bing.net/th?q=${query}&w=600&h=600&c=7&rs=1&p=0&dpr=2&pid=1.7&mkt=en-US&adlt=moderate`;
+
+            return {
+                id: index,
+                name: cleanName,
+                description: priceMatch ? priceMatch[1] : descPart,
+                price: priceMatch ? priceMatch[2] : 'N/A',
+                ad: rawAdContent[index],
+                image: imageUrl
+            };
+        });
+
+        const grid = document.getElementById('product-grid');
+        const modal = document.getElementById('ad-modal');
+        const modalContent = modal.querySelector('div');
+
+        // Render Cards
+        products.forEach((product, i) => {
+            const card = document.createElement('div');
+            card.className = 'glass-panel rounded-2xl p-4 cursor-pointer product-card group relative overflow-hidden fade-in-up';
+            card.style.animationDelay = `${i * 50}ms`;
+            
+            // Tilt Effect Data Attributes
+            card.setAttribute('data-tilt', '');
+            card.setAttribute('data-tilt-max', '5');
+            card.setAttribute('data-tilt-speed', '400');
+            card.setAttribute('data-tilt-glare', '');
+            card.setAttribute('data-tilt-max-glare', '0.2');
+
+            card.innerHTML = `
+                <div class="aspect-square rounded-xl overflow-hidden mb-4 bg-slate-800 relative">
+                    <img src="${product.image}" 
+                         alt="${product.name}" 
+                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                         loading="lazy"
+                         onerror="this.src='https://placehold.co/600x600/1e293b/475569?text=Image+Unavailable'">
+                    
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <span class="px-6 py-2 bg-white text-black font-bold rounded-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                            Quick View
+                        </span>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex justify-between items-start gap-2">
+                        <h3 class="font-display font-bold text-lg leading-tight text-slate-200 group-hover:text-primary-400 transition-colors line-clamp-2">
+                            ${product.name}
+                        </h3>
+                    </div>
+                    <p class="font-display font-semibold text-accent-400 text-xl">${product.price}</p>
+                    
+                    <p class="text-xs text-slate-500 italic line-clamp-2 mt-2 border-t border-white/5 pt-2">
+                        "${product.ad}"
+                    </p>
+                </div>
+            `;
+
+            // Click Event for Modal
+            card.addEventListener('click', () => openModal(product));
+            grid.appendChild(card);
+        });
+
+        // Initialize Tilt
+        VanillaTilt.init(document.querySelectorAll(".product-card"));
+
+        // Modal Logic
+        function openModal(product) {
+            document.getElementById('modal-title').textContent = product.name;
+            document.getElementById('modal-price').textContent = product.price;
+            document.getElementById('modal-desc').textContent = product.description;
+            document.getElementById('modal-ad').textContent = `"${product.ad}"`;
+            document.getElementById('modal-image').src = product.image;
+            
+            modal.classList.remove('hidden');
+            // Small delay to allow display:block to apply before opacity transition
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+            
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+        }
+
+        function closeModal() {
+            modal.classList.add('opacity-0');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 300);
+        }
+
+        // Close on clicking outside
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // Keyboard escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+        });
+
+    </script>
+</body>
+</html>
